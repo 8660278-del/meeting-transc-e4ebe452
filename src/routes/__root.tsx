@@ -11,6 +11,12 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { Toaster } from "@/components/ui/sonner";
+import { ThemeToggle } from "@/components/app/theme-toggle";
+import { InstallButton } from "@/components/app/install-button";
+
+const APP_NAME = "Расшифровка встреч";
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -80,15 +86,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { title: APP_NAME },
+      { name: "description", content: "Расшифровка встреч и протоколы через Gemini — ГК «ПИР»" },
+      { property: "og:title", content: APP_NAME },
+      { property: "og:description", content: "Расшифровка встреч и протоколы через Gemini — ГК «ПИР»" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -106,11 +110,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="ru" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <HeadContent />
       </head>
-      <body>
+      <body className="flex min-h-screen flex-col font-sans antialiased">
         {children}
         <Scripts />
       </body>
@@ -124,7 +129,36 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <header className="sticky top-0 z-50 w-full border-b bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="container mx-auto flex h-16 items-center justify-between gap-2 px-4">
+          <Link to="/" className="flex min-w-0 items-center gap-3">
+            <img src="/assets/pir_logo_light.png" alt="ГК ПИР — Партнёрство Инвестиции Развитие" className="h-8 w-[108px] shrink-0 object-contain dark:hidden" />
+            <img src="/assets/pir_logo_dark.png" alt="ГК ПИР — Партнёрство Инвестиции Развитие" className="hidden h-8 w-[108px] shrink-0 object-contain dark:block" />
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-sm font-semibold tracking-tight">{APP_NAME}</span>
+              <span className="hidden truncate text-[0.68rem] font-medium tracking-wide text-primary uppercase sm:block">ГК «ПИР»</span>
+            </span>
+          </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            <InstallButton />
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
+      <main className="flex-1">
+        <Outlet />
+      </main>
+      <footer className="border-t bg-card pb-[env(safe-area-inset-bottom)]">
+        <div className="container mx-auto flex flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-muted-foreground sm:flex-row">
+          <div className="flex items-center gap-2">
+            <img src="/assets/pir_logo_light.png" alt="ГК ПИР" className="h-5 w-[70px] object-contain dark:hidden" />
+            <img src="/assets/pir_logo_dark.png" alt="ГК ПИР" className="hidden h-5 w-[70px] object-contain dark:block" />
+            <span className="font-medium text-foreground">Партнёрство · Инвестиции · Развитие</span>
+          </div>
+          <span>© {new Date().getFullYear()} {APP_NAME}</span>
+        </div>
+      </footer>
+      <Toaster richColors position="top-right" />
     </QueryClientProvider>
   );
 }

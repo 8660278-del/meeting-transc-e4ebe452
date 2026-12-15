@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Imported app (meeting transcription prompt builder)
+- Imported from GitHub 8660278-del/meeting-transc (Next.js); only the browser-side prompt builder was ported, because the main screen never called the old S3/DynamoDB/YandexGPT server routes.
+- Prompt text and template logic live in src/lib/protocol-prompt.ts; app UI in src/components/app/.
+- Theme is a `dark` class on <html> stored in localStorage, set before paint by an inline script in __root.tsx, so no theme library is needed.

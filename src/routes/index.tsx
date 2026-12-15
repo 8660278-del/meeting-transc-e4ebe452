@@ -1,23 +1,42 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { QuickProtocol } from "@/components/app/quick-protocol";
+import { InstructionsDialog } from "@/components/app/instructions-dialog";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Расшифровка встреч — ГК «ПИР»" },
+      { name: "description", content: "Готовый промт для расшифровки аудиозаписи встречи и протокола в Gemini или Google Поиске с ИИ." },
+    ],
+  }),
+  component: HomePage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function HomePage() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="container mx-auto max-w-6xl px-4 py-10 sm:py-14">
+      <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <header className="relative overflow-hidden rounded-2xl border bg-card px-6 py-8 sm:px-10 sm:py-10">
+          <div aria-hidden className="pattern-grid pointer-events-none absolute inset-0 opacity-60" />
+          <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-primary/10 blur-3xl" />
+          <div className="relative flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium tracking-wide text-primary uppercase">
+                ГК «ПИР» · Партнёрство Инвестиции Развитие
+              </span>
+              <InstructionsDialog />
+            </div>
+            <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+              Расшифровка встреч и протоколы
+            </h1>
+            <p className="max-w-xl text-base text-muted-foreground">
+              Быстрый протокол встречи без ожидания: подготовьте готовый промт, прикрепите аудиозапись в
+              Gemini или отправьте запрос в Google Поиск с ИИ.
+            </p>
+          </div>
+        </header>
+        <QuickProtocol />
+      </div>
     </div>
   );
 }
