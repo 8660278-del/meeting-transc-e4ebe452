@@ -56,7 +56,9 @@ function isIosSafari(): boolean {
 export function InstallButton() {
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
-  const [showIosHint, setShowIosHint] = useState(false);
+  const [showInstallHint, setShowInstallHint] = useState(false);
+  const [iosDevice, setIosDevice] = useState(false);
+  const [installedThisSession, setInstalledThisSession] = useState(false);
   const isInstalled = useSyncExternalStore(
     subscribeStandalone,
     getStandaloneSnapshot,
@@ -68,23 +70,36 @@ export function InstallButton() {
       event.preventDefault();
       setDeferredPrompt(event as BeforeInstallPromptEvent);
     };
+    const onInstalled = () => {
+      setInstalledThisSession(true);
+      setDeferredPrompt(null);
+      setShowInstallHint(false);
+    };
     window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+    window.addEventListener("appinstalled", onInstalled);
     return () => {
       window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
     };
   }, []);
 
   const handleClick = useCallback(async () => {
     if (deferredPrompt) {
-      await deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
       setDeferredPrompt(null);
+      try {
+        await deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+      } catch {
+        setIosDevice(isIosSafari());
+        setShowInstallHint(true);
+      }
       return;
     }
-    setShowIosHint(true);
+    setIosDevice(isIosSafari());
+    setShowInstallHint(true);
   }, [deferredPrompt]);
 
-  if (isInstalled) {
+  if (isInstalled || installedThisSession) {
     return null;
   }
 
@@ -101,21 +116,24 @@ export function InstallButton() {
         <span className="sm:hidden">Установить</span>
       </Button>
 
-      <Dialog open={showIosHint} onOpenChange={setShowIosHint}>
+      <Dialog open={showInstallHint} onOpenChange={setShowInstallHint}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>Установка на телефон</DialogTitle>
             <DialogDescription>
-              {isIosSafari()
-                ? "Добавьте приложение на экран «Домой», чтобы открывать его как нативное."
-                : "Установите приложение на главный экран, чтобы открывать его как нативное."}
+              Добавьте приложение на главный экран телефона, чтобы запускать
+              его по значку в отдельном окне. Для работы нужен интернет.
             </DialogDescription>
           </DialogHeader>
-          {isIosSafari() ? (
+          <p className="text-sm text-muted-foreground">
+            Откройте опубликованный сайт напрямую в браузере телефона.
+            В окне предпросмотра установка может быть недоступна.
+          </p>
+          {iosDevice ? (
             <ol className="flex flex-col gap-3 text-sm text-foreground">
               <li className="flex items-start gap-3">
                 <Share className="mt-0.5 size-5 shrink-0 text-primary" />
-                <span>Нажмите кнопку «Поделиться» внизу экрана Safari.</span>
+                <span>Откройте сайт в Safari и нажмите «Поделиться» в меню браузера.</span>
               </li>
               <li className="flex items-start gap-3">
                 <SquarePlus className="mt-0.5 size-5 shrink-0 text-primary" />
@@ -124,8 +142,9 @@ export function InstallButton() {
             </ol>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Откройте меню браузера и выберите «Установить приложение» или
-              «Добавить на главный экран».
+              На Android откройте сайт в Chrome, нажмите меню ⋮ и выберите
+              «Установить приложение» или «Добавить на главный экран».
+              Если такого пункта нет, попробуйте открыть сайт в другом браузере.
             </p>
           )}
         </DialogContent>
