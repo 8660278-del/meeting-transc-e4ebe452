@@ -34,3 +34,4 @@ use the editor.
 - Prompt text and template logic live in src/lib/protocol-prompt.ts; app UI in src/components/app/.
 - Theme is a `dark` class on <html> stored in localStorage, set before paint by an inline script in __root.tsx, so no theme library is needed.
 - Phone installation uses a static manifest and local icons only, without a service worker or offline cache, to keep previews fresh. Browser installation events and iOS hints are handled in InstallButton.
+- Notes workflow from Meeting Mind Protocol Maker lives in src/components/app/notes/ and src/lib/notes-*.ts; keep its two-stage prompt independent of the audio prompt. Both source panels stay mounted and the selected source is URL state so switching preserves in-progress input.
