@@ -1,9 +1,7 @@
 import { useRef, useState } from "react";
 import {
   BookOpenText,
-  Check,
   Download,
-  LayoutTemplate,
   Plus,
   Trash2,
   Upload,
@@ -23,11 +21,8 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   parseDirectoryImport,
-  templateOptions,
   type DirectorySettings,
-  type ProtocolTemplate,
 } from "@/lib/notes-protocol";
-import { cn } from "@/lib/utils";
 
 interface SettingsDialogProps {
   open: boolean;
@@ -124,12 +119,12 @@ export function SettingsDialog({ open, onOpenChange, settings, onChange }: Setti
         <DialogHeader className="shrink-0 border-b px-5 py-5 pr-12 sm:px-7">
           <DialogTitle className="text-xl">Справочник команды и настройки</DialogTitle>
           <DialogDescription className="mt-1.5 leading-5">
-            Единые имена, термины и формат протокола для всей команды. Экспортируйте справочник, чтобы сохранить его после закрытия приложения.
+            Единые имена и термины для точного протокола встречи. Экспортируйте справочник, чтобы сохранить его после закрытия приложения.
           </DialogDescription>
         </DialogHeader>
 
         <Tabs defaultValue="team" className="flex min-h-0 flex-1 flex-col">
-          <TabsList className="grid h-auto w-full shrink-0 grid-cols-3 rounded-none border-b bg-muted/60 p-0">
+          <TabsList className="grid h-auto w-full shrink-0 grid-cols-2 rounded-none border-b bg-muted/60 p-0">
             <TabsTrigger
               value="team"
               className="h-12 gap-2 rounded-none border-b-2 border-transparent px-2 data-[state=active]:border-primary data-[state=active]:bg-card data-[state=active]:shadow-none"
@@ -143,13 +138,6 @@ export function SettingsDialog({ open, onOpenChange, settings, onChange }: Setti
             >
               <BookOpenText className="hidden h-4 w-4 sm:block" aria-hidden="true" />
               Термины
-            </TabsTrigger>
-            <TabsTrigger
-              value="format"
-              className="h-12 gap-2 rounded-none border-b-2 border-transparent px-2 data-[state=active]:border-primary data-[state=active]:bg-card data-[state=active]:shadow-none"
-            >
-              <LayoutTemplate className="hidden h-4 w-4 sm:block" aria-hidden="true" />
-              Формат
             </TabsTrigger>
           </TabsList>
 
@@ -287,55 +275,6 @@ export function SettingsDialog({ open, onOpenChange, settings, onChange }: Setti
               )}
             </TabsContent>
 
-            <TabsContent value="format" className="m-0 p-5 sm:p-7">
-              <h3 className="text-sm font-semibold">Формат итогового протокола</h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Этот шаблон будет указан в инструкции для нейросети.
-              </p>
-              <div className="mt-5 space-y-3" role="radiogroup" aria-label="Шаблон протокола">
-                {templateOptions.map((option) => {
-                  const selected = settings.template === option.id;
-                  return (
-                    <label
-                      key={option.id}
-                      className={cn(
-                        "grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-lg border p-4 transition-colors focus-within:ring-2 focus-within:ring-ring",
-                        selected ? "border-primary bg-accent/60" : "bg-card hover:bg-muted/50",
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="protocol-template"
-                        value={option.id}
-                        checked={selected}
-                        onChange={() =>
-                          onChange({ ...settings, template: option.id as ProtocolTemplate })
-                        }
-                        className="sr-only"
-                      />
-                      <span
-                        className={cn(
-                          "mt-0.5 flex h-5 w-5 items-center justify-center rounded-full border",
-                          selected ? "border-primary bg-primary text-primary-foreground" : "border-input",
-                        )}
-                        aria-hidden="true"
-                      >
-                        {selected && <Check className="h-3 w-3" />}
-                      </span>
-                      <span>
-                        <span className="block text-sm font-semibold">{option.title}</span>
-                        <span className="mt-1 block text-xs font-medium text-primary">
-                          {option.shortTitle}
-                        </span>
-                        <span className="mt-1.5 block text-sm leading-5 text-muted-foreground">
-                          {option.description}
-                        </span>
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-            </TabsContent>
           </div>
         </Tabs>
 
